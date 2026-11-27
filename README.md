@@ -2,6 +2,8 @@
 
 Consola de videojuegos retro con **ESP32**, pantalla **TFT ILI9341 240x320**, joystick analógico, dos botones y buzzer. Se simula en **Wokwi**.
 
+Repositorio: https://github.com/Dereksit0/retrobox-esp32
+
 Proyecto final UMAD. Integrantes: **Derek Ramírez Enriquez** y **Santiago Santos**.
 
 ## Funciones
