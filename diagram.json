@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "author": "Derek Ramirez Enriquez y Santiago Santos - RetroBox ESP32 (UMAD)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-ili9341", "id": "tft", "top": -60, "left": 330, "attrs": {} },
+    { "type": "wokwi-analog-joystick", "id": "joy", "top": -20, "left": -190, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnA", "top": 280, "left": 20, "attrs": { "color": "green", "label": "A", "key": "z" } },
+    { "type": "wokwi-pushbutton", "id": "btnB", "top": 280, "left": 110, "attrs": { "color": "red", "label": "B", "key": "x" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": 270, "left": 230, "attrs": { "volume": "0.5" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "tft:VCC", "esp:3V3", "red", [ "v-20", "h-40" ] ],
+    [ "tft:LED", "esp:3V3", "orange", [ "v-30", "h-50" ] ],
+    [ "tft:GND", "esp:GND.2", "black", [ "v10", "h-30" ] ],
+    [ "tft:CS", "esp:D5", "green", [ "v20", "h-60" ] ],
+    [ "tft:RST", "esp:D26", "purple", [ "v30", "h-70" ] ],
+    [ "tft:D/C", "esp:D27", "white", [ "v40", "h-80" ] ],
+    [ "tft:MOSI", "esp:D23", "blue", [ "v50", "h-90" ] ],
+    [ "tft:SCK", "esp:D18", "gold", [ "v60", "h-100" ] ],
+    [ "tft:MISO", "esp:D19", "cyan", [ "v70", "h-110" ] ],
+
+    [ "joy:VCC", "esp:3V3", "red", [ "v-30", "h200" ] ],
+    [ "joy:GND", "esp:GND.1", "black", [ "v40", "h100" ] ],
+    [ "joy:HORZ", "esp:D35", "orange", [ "v10", "h60" ] ],
+    [ "joy:VERT", "esp:D34", "green", [ "v20", "h70" ] ],
+
+    [ "btnA:1.l", "esp:D32", "green", [ "v-20", "h-10" ] ],
+    [ "btnA:2.l", "esp:GND.1", "black", [ "h-20", "v-30" ] ],
+    [ "btnB:1.l", "esp:D33", "red", [ "v-30", "h-10" ] ],
+    [ "btnB:2.l", "esp:GND.1", "black", [ "h-20", "v-40" ] ],
+
+    [ "bz:2", "esp:D25", "gold", [ "v-40", "h-30" ] ],
+    [ "bz:1", "esp:GND.2", "black", [ "v-50", "h-20" ] ]
+  ],
+  "dependencies": {}
+}
