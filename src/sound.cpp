@@ -31,9 +31,16 @@ uint32_t noteEnd = 0;
 bool muted = false;
 const uint8_t CH = 0;
 
+// Compatibilidad con arduino-esp32 2.x (PlatformIO) y 3.x (Wokwi online)
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  #define TONE(f) ledcWriteTone(PIN_BUZZER, f)
+#else
+  #define TONE(f) ledcWriteTone(CH, f)
+#endif
+
 void startNote(uint32_t now) {
   const Note& n = seq[idx];
-  if (n.freq && !muted) ledcWriteTone(CH, n.freq); else ledcWriteTone(CH, 0);
+  if (n.freq && !muted) TONE(n.freq); else TONE(0);
   noteEnd = now + n.ms;
 }
 
@@ -41,13 +48,17 @@ void startNote(uint32_t now) {
 }  // namespace
 
 void begin() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(PIN_BUZZER, 2000, 8);
+#else
   ledcSetup(CH, 2000, 8);
   ledcAttachPin(PIN_BUZZER, CH);
-  ledcWriteTone(CH, 0);
+#endif
+  TONE(0);
   muted = Records::getMute();
 }
 
-void stop() { seq = nullptr; ledcWriteTone(CH, 0); }
+void stop() { seq = nullptr; TONE(0); }
 
 void play(Sfx s) {
   if (muted) return;

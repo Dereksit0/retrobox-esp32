@@ -56,5 +56,13 @@ src/menu.*              menú, arranque y créditos
 2. Simulación en VS Code: instala la extensión **Wokwi for VS Code**, activa su licencia gratuita (*Wokwi: Request a new License*) y ejecuta *Wokwi: Start Simulator*.
 3. Monitor serial a 115200 baudios (se registran cambios de estado, niveles y game over).
 
+## Simulación en Wokwi
+Proyecto en línea: https://wokwi.com/projects/481867337235247105
+
+En wokwi.com los archivos van sin carpetas: `src/main.cpp` se usa como `sketch.ino` y el resto se copia tal cual junto con `config.h`, `diagram.json` y `libraries.txt` (Adafruit GFX Library, Adafruit ILI9341).
+Teclas en Wokwi: botón A = `z`, botón B = `x`.
+
 ## Estado de las pruebas
-- Compila correctamente con PlatformIO (`espressif32@6.9.0`).
+Probado en el simulador Wokwi (ver `capturas/`): arranque animado, menú, créditos, silenciar sonido, y en los tres juegos: inicio, movimiento con joystick, pausa, game over, reinicio, salida al menú y guardado del récord.
+No comprobado: el sonido real del buzzer (solo se observó que la señal se emite), la subida de dificultad de Snake/Pong/Breakout por niveles (el código existe pero no se llegó a un cambio de nivel en pruebas) y el comportamiento en hardware físico.
+Compila también con PlatformIO (`pio run`).
