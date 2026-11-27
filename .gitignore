@@ -1,5 +1,6 @@
-.pio/
+__pycache__/
+*.pyc
 .vscode/
 *.log
 .env
-
+capturas_py/

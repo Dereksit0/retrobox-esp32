@@ -1,6 +1,6 @@
 # RetroBox ESP32
 
-Consola de videojuegos retro con **ESP32**, pantalla **TFT ILI9341 240x320**, joystick analógico, dos botones y buzzer. Se simula en **Wokwi**.
+Consola de videojuegos retro con **ESP32**, pantalla **TFT ILI9341 240x320**, joystick analógico, dos botones y buzzer, programada en **MicroPython** y simulada en **Wokwi**.
 
 Repositorio: https://github.com/Dereksit0/retrobox-esp32
 
@@ -12,7 +12,7 @@ Proyecto final UMAD. Integrantes: **Derek Ramírez Enriquez** y **Santiago Santo
 - Juegos: **Snake**, **Pong** contra CPU y **Breakout**.
 - Puntaje, récord, pausa, game over, reinicio y salida al menú en cada juego.
 - Dificultad progresiva (Snake acelera, Pong sube velocidad y puntería de la CPU, Breakout acelera y encoge la paleta).
-- Récords y opción de sonido guardados con `Preferences`.
+- Récords y opción de sonido guardados en la memoria NVS del ESP32.
 - Créditos.
 
 ## Controles
@@ -40,31 +40,47 @@ Proyecto final UMAD. Integrantes: **Derek Ramírez Enriquez** y **Santiago Santo
 | Botón B | 1.l / 2.l | 33 / GND |
 | Buzzer | 2 (+) / 1 (−) | 25 / GND |
 
+![Esquema del circuito](capturas/esquema_circuito.png)
+
 ## Estructura
 ```
-platformio.ini  wokwi.toml  diagram.json
-include/config.h        pines, colores, constantes
-src/main.cpp            máquina de estados (intro, menú, juego, créditos)
-src/game.h/.cpp         interfaz común: estados, HUD, pausa, game over, récords
-src/snake.cpp  pong.cpp  breakout.cpp   un archivo por juego
-src/input.*             joystick (zona muerta) y botones (antirrebote)
-src/sound.*             sonido no bloqueante
-src/records.*           Preferences
-src/menu.*              menú, arranque y créditos
+main.py       máquina de estados principal (arranque, menú, juego, créditos)
+config.py     pines, colores y constantes
+ili9341.py    controlador de la pantalla (SPI): rectángulos, texto escalable, figuras
+gfx.py        acceso global a la pantalla
+inputs.py     joystick (zona muerta) y botones (antirrebote)
+sound.py      sonido no bloqueante (PWM + ticks_ms)
+records.py    récords y ajustes persistentes (NVS)
+game.py       interfaz común: estados, HUD, pausa, game over, récords
+snake.py  pong.py  breakout.py   un archivo por juego
+menu.py       menú, arranque animado y créditos
+diagram.json  circuito para Wokwi
 ```
 
 ## Cómo ejecutarlo
-1. Instala [PlatformIO](https://platformio.org/) y compila: `pio run`.
-2. Simulación en VS Code: instala la extensión **Wokwi for VS Code**, activa su licencia gratuita (*Wokwi: Request a new License*) y ejecuta *Wokwi: Start Simulator*.
-3. Monitor serial a 115200 baudios (se registran cambios de estado, niveles y game over).
+**En el simulador (recomendado):** abre el proyecto de Wokwi y presiona el botón verde de play:
+https://wokwi.com/projects/481881412847754241
 
-## Simulación en Wokwi
-Proyecto en línea: https://wokwi.com/projects/481867337235247105
+**Desde cero en Wokwi:** crea un proyecto *MicroPython on ESP32*, copia todos los archivos `.py` y el `diagram.json` de este repositorio y ejecuta.
 
-En wokwi.com los archivos van sin carpetas: `src/main.cpp` se usa como `sketch.ino` y el resto se copia tal cual junto con `config.h`, `diagram.json` y `libraries.txt` (Adafruit GFX Library, Adafruit ILI9341).
-Teclas en Wokwi: botón A = `z`, botón B = `x`.
+**En una placa real:** instala MicroPython en el ESP32, copia los `.py` con `mpremote` (`mpremote cp *.py :`) o Thonny y reinicia. `main.py` arranca solo.
+
+El monitor serial (115200 baudios) muestra los cambios de estado, niveles y game over.
+
+## Técnicas usadas
+- **Sin `sleep` en la lógica:** todo con `time.ticks_ms()` y máquinas de estados.
+- **Sin parpadeo:** no hay framebuffer completo (no cabe en la RAM); cada juego redibuja solo lo que cambia.
+- **Joystick** con zona muerta y **botones** con antirrebote.
+- **Interfaz común de juegos** (`Game`) para pausa, game over, HUD y récords.
+- Los juegos se importan solo al elegirlos (ahorra RAM); mientras compila se muestra «CARGANDO…».
 
 ## Estado de las pruebas
-Probado en el simulador Wokwi (ver `capturas/`): arranque animado, menú, créditos, silenciar sonido, y en los tres juegos: inicio, movimiento con joystick, pausa, game over, reinicio, salida al menú y guardado del récord.
-No comprobado: el sonido real del buzzer (solo se observó que la señal se emite), la subida de dificultad de Snake/Pong/Breakout por niveles (el código existe pero no se llegó a un cambio de nivel en pruebas) y el comportamiento en hardware físico.
-Compila también con PlatformIO (`pio run`).
+Probado en el simulador Wokwi (ver `capturas/`):
+- Arranque animado, menú, créditos y silenciar sonido (el ajuste se guarda).
+- Snake: movimiento, comer (+10), subida de nivel (se llegó al nivel 3), pausa, game over, reinicio, salida al menú y récord guardado.
+- Pong: paletas, 3 vidas, gol (+10), pausa, game over y récord.
+- Breakout: ladrillos y puntaje por fila, 3 vidas, pausa, game over y récord.
+
+No comprobado: el sonido real del buzzer, la subida de nivel en Pong y Breakout, y el funcionamiento en una placa física.
+
+Rendimiento: al elegir un juego por primera vez tarda unos segundos en cargar (compilación de MicroPython) y el menú tarda unos segundos en redibujarse.
